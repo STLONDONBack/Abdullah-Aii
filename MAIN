@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Abdullah-Aii Chat</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #343541;
+      color: #ececf1;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    #loginPage, #chatPage {
+      background: #1a1a1a;
+      padding: 20px;
+      border-radius: 10px;
+      width: 300px;
+      text-align: center;
+      box-shadow: 0 0 15px rgba(0,0,0,0.5);
+    }
+
+    #loginPage input {
+      width: 100%;
+      margin: 8px 0;
+      padding: 10px;
+      border-radius: 5px;
+      border: none;
+      background: #40414f;
+      color: #fff;
+    }
+
+    #loginPage button, .send-btn {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 5px;
+      background: #10a37f;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    #chatPage {
+      display: none;
+      flex-direction: column;
+      height: 500px;
+    }
+
+    #chatContainer {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .msg { padding: 10px; border-radius: 8px; max-width: 80%; word-wrap: break-word; }
+    .user { background: #10a37f; align-self: flex-end; }
+    .bot { background: #2a2b32; align-self: flex-start; }
+
+    #controls { display: flex; gap: 10px; }
+    #input { flex: 1; padding: 10px; border-radius: 20px; border: 1px solid #565869; background: #40414f; color: #fff; }
+  </style>
+</head>
+<body>
+
+<div id="loginPage">
+  <h2>Login to Abdullah-Aii</h2>
+  <input type="text" id="username" placeholder="Username" required>
+  <input type="password" id="password" placeholder="Password" required>
+  <button onclick="login()">Sign In</button>
+</div>
+
+<div id="chatPage">
+  <div id="chatContainer"></div>
+  <div id="controls">
+    <input type="text" id="input" placeholder="Ask anything...">
+    <button class="send-btn" onclick="sendMessage()">Send</button>
+  </div>
+  <button style="margin-top:10px;" onclick="logout()">Logout</button>
+</div>
+
+<script>
+  const loginPage = document.getElementById('loginPage');
+  const chatPage = document.getElementById('chatPage');
+  const chatContainer = document.getElementById('chatContainer');
+  const input = document.getElementById('input');
+
+  function login() {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value.trim();
+    if(!username || !password){ alert("Enter username & password"); return; }
+    localStorage.setItem('chatUser', username);
+    loginPage.style.display = 'none';
+    chatPage.style.display = 'flex';
+    addBotMsg("Welcome " + username + "! You are now chatting with Abdullah-Aii.");
+  }
+
+  function logout() {
+    localStorage.removeItem('chatUser');
+    chatPage.style.display = 'none';
+    loginPage.style.display = 'block';
+    chatContainer.innerHTML = '';
+  }
+
+  window.onload = () => {
+    const savedUser = localStorage.getItem('chatUser');
+    if(savedUser){ 
+      loginPage.style.display='none'; 
+      chatPage.style.display='flex'; 
+      addBotMsg("Welcome back "+savedUser+"! Ready to chat with Abdullah-Aii."); 
+    }
+  }
+
+  function addMsg(text, cls){
+    const div = document.createElement('div');
+    div.textContent = text;
+    div.className = 'msg ' + cls;
+    chatContainer.appendChild(div);
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+  }
+
+  function addBotMsg(text){ addMsg(text, 'bot'); }
+  function addUserMsg(text){ addMsg(text, 'user'); }
+
+  async function sendMessage() {
+    const message = input.value.trim();
+    if(!message) return;
+    addUserMsg(message);
+    input.value = '';
+    addBotMsg("Abdullah-Aii is thinking..."); // temporary typing effect
+
+    // Mock response (safe, no API key exposed)
+    setTimeout(() => {
+      chatContainer.lastChild.textContent = "Abdullah-Aii says: You said '" + message + "'."; 
+    }, 500);
+  }
+</script>
+
+</body>
+</html>
